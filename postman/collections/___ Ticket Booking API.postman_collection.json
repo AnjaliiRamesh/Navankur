@@ -1,0 +1,1721 @@
+{
+  "info": {
+    "_postman_id": "a37a43ac-e1f3-44f6-a7a4-00638ec74414",
+    "name": "🎟️ Ticket Booking API",
+    "description": "Complete REST API collection for the Ticket Booking System.\n\n## Setup\n\n1. Import this collection into Postman\n    \n2. The collection uses a `baseUrl` variable (default: `http://localhost:3000`)\n    \n3. Run requests in order — Create User → Create Event → Book Ticket\n    \n4. IDs are auto-captured via test scripts into collection variables (`userId`, `eventId`, `bookingId`)\n    \n\n## Flow\n\n`Create User` → `Create Event` → `Create Booking` → explore filters, updates, cancellations",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "item": [
+        {
+          "name": "Health Check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Status is ok', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.status).to.eql('ok');",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "id": "0f557fb8-f498-40f9-93d9-71b9f2cc3a51"
+              }
+            }
+          ],
+          "id": "54ed005b-ae5e-4f78-a2af-4a95b3bb627e",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Verify the API server is running."
+          },
+          "response": [
+            {
+              "id": "ae42dae1-6a42-41e5-a415-045a6f9eb25f",
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"ok\",\n  \"timestamp\": \"2025-06-01T10:00:00.000Z\"\n}"
+            }
+          ]
+        }
+      ],
+      "id": "c10147d1-dbdc-41b1-b6d9-09a2241b1788"
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Create User (Alice)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('User created', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.user).to.have.property('id');",
+                  "  pm.expect(json.user.email).to.eql('alice@example.com');",
+                  "  pm.collectionVariables.set('userId', json.user.id);",
+                  "  console.log('Saved userId:', json.user.id);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "id": "f369cf71-ea1c-4ad3-b933-adb9b426dd8b"
+              }
+            }
+          ],
+          "id": "d3f018e2-9a6f-495f-abbc-3e9a60295b66",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Alice Smith\",\n  \"email\": \"alice@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "description": "Create a new user. Captures `userId` into collection variable automatically."
+          },
+          "response": [
+            {
+              "id": "77150126-8608-445d-926c-949b27bc9951",
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"User created successfully.\",\n  \"user\": {\n    \"id\": \"a1b2c3d4-...\",\n    \"name\": \"Alice Smith\",\n    \"email\": \"alice@example.com\",\n    \"createdAt\": \"2025-06-01T10:00:00.000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create User (Bob)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('userId2', json.user.id);",
+                  "console.log('Saved userId2:', json.user.id);"
+                ],
+                "type": "text/javascript",
+                "id": "c8e2406d-7cd4-4d32-9ea8-1d68137ee34e"
+              }
+            }
+          ],
+          "id": "c334f38a-d27a-40bb-9714-9076c0068f00",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bob Jones\",\n  \"email\": \"bob@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "description": "Create a second user. Captures `userId2`."
+          },
+          "response": []
+        },
+        {
+          "name": "Create User - Duplicate Email (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 409 Conflict', () => pm.response.to.have.status(409));",
+                  "pm.test('Error message present', () => {",
+                  "  pm.expect(pm.response.json()).to.have.property('error');",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "id": "f81097bf-5548-4233-900d-6d689c1007c9"
+              }
+            }
+          ],
+          "id": "ea3109e2-5ac9-4de7-99a3-82f592fce22b",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Alice Duplicate\",\n  \"email\": \"alice@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "description": "Expect 409 Conflict — email already registered."
+          },
+          "response": []
+        },
+        {
+          "name": "Create User - Invalid Email (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript",
+                "id": "f78c8635-296c-492c-be92-b58d50d22f7d"
+              }
+            }
+          ],
+          "id": "e850b29a-38a9-42e8-83e9-4bf7f8ad7a43",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Charlie\",\n  \"email\": \"not-an-email\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "description": "Expect 400 — invalid email format."
+          },
+          "response": []
+        },
+        {
+          "name": "Create User - Missing Name (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript",
+                "id": "fae00e06-9596-4042-865f-d1d72347442d"
+              }
+            }
+          ],
+          "id": "7ab7ced0-ea70-4ad3-8579-2586798747cb",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"noname@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "description": "Expect 400 — name field is required."
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Users",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns users array', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('users');",
+                  "  pm.expect(json.users).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "id": "7368235e-b5c8-41b2-809f-d681fd8595f7"
+              }
+            }
+          ],
+          "id": "e3f269a2-680e-40d2-817b-431c2423d69e",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "description": "Retrieve a list of all registered users."
+          },
+          "response": []
+        },
+        {
+          "name": "Get User By ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('User and bookings returned', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('user');",
+                  "  pm.expect(json).to.have.property('bookings');",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "id": "d81383b3-3b14-44fd-b7d4-bb774d0c95c3"
+              }
+            }
+          ],
+          "id": "f924ff19-24d1-4e7c-a20b-a7a97173b76d",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{userId}}"
+              ]
+            },
+            "description": "Get a single user with their booking history."
+          },
+          "response": []
+        },
+        {
+          "name": "Get User By ID - Not Found (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ],
+                "type": "text/javascript",
+                "id": "cd742d53-293a-4f53-83c2-0e6e845f7ccb"
+              }
+            }
+          ],
+          "id": "a92b6c57-e3fa-4df5-9584-fd25f1f74aff",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/nonexistent-id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "nonexistent-id"
+              ]
+            },
+            "description": "Expect 404 for an unknown user ID."
+          },
+          "response": []
+        }
+      ],
+      "id": "7666d77e-01df-4750-8f47-3c1c14dba35a"
+    },
+    {
+      "name": "Events",
+      "item": [
+        {
+          "name": "Create Event (Rock Concert)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Event created with seats', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.event).to.have.property('id');",
+                  "  pm.expect(json.event.availableSeats).to.eql(100);",
+                  "  pm.expect(json.event.status).to.eql('active');",
+                  "  pm.collectionVariables.set('eventId', json.event.id);",
+                  "  console.log('Saved eventId:', json.event.id);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "id": "f9145cff-9415-4d13-a039-db002e178763"
+              }
+            }
+          ],
+          "id": "06b64a64-438b-4938-bae3-5f3f2f5af7a0",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rock Concert 2027\",\n  \"date\": \"2027-06-15T20:00:00Z\",\n  \"venue\": \"Madison Square Garden\",\n  \"totalSeats\": 100,\n  \"description\": \"An epic rock night with live bands\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "events"
+              ]
+            },
+            "description": "Create an event. Captures `eventId` into collection variable."
+          },
+          "response": [
+            {
+              "id": "fb89acc4-ec4d-41f3-90ae-e18ca72fc6a9",
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Event created successfully.\",\n  \"event\": {\n    \"id\": \"e1f2g3h4-...\",\n    \"name\": \"Rock Concert 2027\",\n    \"date\": \"2027-06-15T20:00:00.000Z\",\n    \"venue\": \"Madison Square Garden\",\n    \"description\": \"An epic rock night\",\n    \"totalSeats\": 100,\n    \"availableSeats\": 100,\n    \"status\": \"active\",\n    \"createdAt\": \"2025-06-01T10:00:00.000Z\",\n    \"updatedAt\": \"2025-06-01T10:00:00.000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create Event (Jazz Night)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('eventId2', json.event.id);",
+                  "console.log('Saved eventId2:', json.event.id);"
+                ],
+                "type": "text/javascript",
+                "id": "07de733b-5e63-4de3-96d9-c694518eaad8"
+              }
+            }
+          ],
+          "id": "e7da0ac3-e0fb-46fb-8d4d-ac151eaa0a21",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jazz Night 2027\",\n  \"date\": \"2027-08-20T19:00:00Z\",\n  \"venue\": \"Blue Note Club\",\n  \"totalSeats\": 50,\n  \"description\": \"Smooth jazz evening\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "events"
+              ]
+            },
+            "description": "Create a second event. Captures `eventId2`."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Event - Past Date (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript",
+                "id": "d8d8c690-ccab-4c65-b382-515d1e7f4d4e"
+              }
+            }
+          ],
+          "id": "582acfaa-8af5-4ac3-82a6-66e8e807c88f",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Old Event\",\n  \"date\": \"2020-01-01T00:00:00Z\",\n  \"venue\": \"Somewhere\",\n  \"totalSeats\": 50\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "events"
+              ]
+            },
+            "description": "Expect 400 — event date must be in the future."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Event - Invalid Seats (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript",
+                "id": "57dd4204-1f50-41a5-b42a-fa062823cf9f"
+              }
+            }
+          ],
+          "id": "df495f52-ce0e-4b4c-b936-10b64d4823e2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bad Seats Event\",\n  \"date\": \"2027-10-10T10:00:00Z\",\n  \"venue\": \"Venue X\",\n  \"totalSeats\": -5\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "events"
+              ]
+            },
+            "description": "Expect 400 — totalSeats must be a positive integer."
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Events",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns events array', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('events');",
+                  "  pm.expect(json.events).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "id": "ecc5e7f0-a8ee-46b6-ba75-fcc9aa026bc3"
+              }
+            }
+          ],
+          "id": "b4914d53-7f0d-49a2-b8ff-de7275418700",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "events"
+              ]
+            },
+            "description": "List all events (active and cancelled)."
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Events - Filter Active",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('All events are active', () => {",
+                  "  const events = pm.response.json().events;",
+                  "  events.forEach(e => pm.expect(e.status).to.eql('active'));",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "id": "12120edb-ddbf-466c-8d25-58d8bac8cd93"
+              }
+            }
+          ],
+          "id": "5ed42ecd-b36d-460a-80c9-c44717ed1c6a",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/events?status=active",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "events"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "active"
+                }
+              ]
+            },
+            "description": "Filter events to only show active ones."
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Events - Filter Cancelled",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript",
+                "id": "0c05b367-aeda-4692-a049-1d2f6a5cb7ac"
+              }
+            }
+          ],
+          "id": "0c223c42-3310-4d50-a9f1-4632b1b0ba8c",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/events?status=cancelled",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "events"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "cancelled"
+                }
+              ]
+            },
+            "description": "Filter events to show only cancelled ones."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Event By ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Event has required fields', () => {",
+                  "  const event = pm.response.json().event;",
+                  "  pm.expect(event).to.have.all.keys('id','name','date','venue','totalSeats','availableSeats','status','createdAt','updatedAt');",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "id": "65a2d950-cce1-4081-96c0-69ff8e05604e"
+              }
+            }
+          ],
+          "id": "a07f27c3-c727-4bd7-a282-74facc1c4965",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/events/{{eventId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "events",
+                "{{eventId}}"
+              ]
+            },
+            "description": "Get a single event by ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Event By ID - Not Found (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ],
+                "type": "text/javascript",
+                "id": "d5cfe514-a81c-4440-afb1-48d9eceedace"
+              }
+            }
+          ],
+          "id": "c1de4a17-0e98-4c3c-87fa-d5e4a4295120",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/events/nonexistent-id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "events",
+                "nonexistent-id"
+              ]
+            },
+            "description": "Expect 404 for unknown event ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Event",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Event updated correctly', () => {",
+                  "  const event = pm.response.json().event;",
+                  "  pm.expect(event.venue).to.eql('Barclays Center');",
+                  "  pm.expect(event.totalSeats).to.eql(150);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "id": "64ddf3ef-3aad-4d42-b2cc-63255b7076a2"
+              }
+            }
+          ],
+          "id": "3bc0c60d-a25f-444d-8420-b15352477120",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rock Concert 2027 (Updated)\",\n  \"venue\": \"Barclays Center\",\n  \"totalSeats\": 150\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/events/{{eventId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "events",
+                "{{eventId}}"
+              ]
+            },
+            "description": "Partially update an event. All fields are optional."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Event - Reduce Seats Below Booked (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// This will be 400 only if bookings already exist for the event",
+                  "const code = pm.response.code;",
+                  "pm.test('Status 200 or 400 depending on bookings', () => {",
+                  "  pm.expect([200, 400]).to.include(code);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "id": "8302a4ec-fe91-4102-900b-b6b5b05b4656"
+              }
+            }
+          ],
+          "id": "519bda71-d50e-45ce-9cc5-d00e45e052fa",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"totalSeats\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/events/{{eventId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "events",
+                "{{eventId}}"
+              ]
+            },
+            "description": "Expect 400 if new totalSeats is less than already-booked seats."
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel Event (Jazz Night)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Event is now cancelled', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.event.status).to.eql('cancelled');",
+                  "  pm.expect(json.message).to.include('cancelled');",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "id": "c02360d1-9c39-4cb5-8fa0-05567cc30f6c"
+              }
+            }
+          ],
+          "id": "bfa22de0-8484-423f-bb96-efce5395c721",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/events/{{eventId2}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "events",
+                "{{eventId2}}"
+              ]
+            },
+            "description": "Cancel the Jazz Night event. Also cancels all its confirmed bookings automatically."
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel Event - Already Cancelled (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error says already cancelled', () => {",
+                  "  pm.expect(pm.response.json().error).to.include('already cancelled');",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "id": "77e176ed-d1d9-4249-b269-e61a69af4f3b"
+              }
+            }
+          ],
+          "id": "1e1de6d8-e961-40f9-a868-f68773e89b9b",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/events/{{eventId2}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "events",
+                "{{eventId2}}"
+              ]
+            },
+            "description": "Expect 400 when trying to cancel an already-cancelled event."
+          },
+          "response": []
+        }
+      ],
+      "id": "4460320c-7fa5-4500-b97e-865c8f039b41"
+    },
+    {
+      "name": "Bookings",
+      "item": [
+        {
+          "name": "Create Booking (Alice → Rock Concert)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Booking confirmed, seats deducted', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.booking.status).to.eql('confirmed');",
+                  "  pm.expect(json.booking.seatsBooked).to.eql(3);",
+                  "  pm.expect(json.eventAvailableSeats).to.be.a('number');",
+                  "  pm.collectionVariables.set('bookingId', json.booking.id);",
+                  "  console.log('Saved bookingId:', json.booking.id);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "id": "c3935701-205f-4fdf-b69d-e194583b7f36"
+              }
+            }
+          ],
+          "id": "93904946-0664-44d4-832f-8dbd1de2ab7a",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"eventId\": \"{{eventId}}\",\n  \"seatsRequested\": 3\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            },
+            "description": "Book 3 seats for Alice at the Rock Concert. Captures `bookingId`."
+          },
+          "response": [
+            {
+              "id": "ca7d1537-3558-4d31-a17c-e6c45f1ec031",
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Booking confirmed.\",\n  \"booking\": {\n    \"id\": \"b1c2d3e4-...\",\n    \"userId\": \"a1b2c3d4-...\",\n    \"eventId\": \"e1f2g3h4-...\",\n    \"seatsBooked\": 3,\n    \"status\": \"confirmed\",\n    \"createdAt\": \"2025-06-01T10:00:00.000Z\",\n    \"updatedAt\": \"2025-06-01T10:00:00.000Z\"\n  },\n  \"eventAvailableSeats\": 147\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create Booking (Bob → Rock Concert)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));"
+                ],
+                "type": "text/javascript",
+                "id": "3935cfd9-750b-450f-b44a-36afe7a585f6"
+              }
+            }
+          ],
+          "id": "03056a39-b1a8-4a90-b1ad-9abfcc4e37fa",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId2}}\",\n  \"eventId\": \"{{eventId}}\",\n  \"seatsRequested\": 2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            },
+            "description": "Bob books 2 seats at the same Rock Concert."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Booking - Duplicate Booking (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 409 Conflict', () => pm.response.to.have.status(409));",
+                  "pm.test('Duplicate booking error', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('error');",
+                  "  pm.expect(json).to.have.property('existingBookingId');",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "id": "746847ef-10ca-407b-9e18-84298311573d"
+              }
+            }
+          ],
+          "id": "227bba2a-d805-4d32-b9ca-82d120761d8d",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"eventId\": \"{{eventId}}\",\n  \"seatsRequested\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            },
+            "description": "Alice tries to book the same event again. Expect 409 Conflict."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Booking - Exceed Available Seats (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript",
+                "id": "4d795f4a-b07a-4961-8100-0c4f06411328"
+              }
+            }
+          ],
+          "id": "a2371806-4176-471d-b814-6b9f8e6a67c0",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"eventId\": \"{{eventId}}\",\n  \"seatsRequested\": 9999\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            },
+            "description": "Expect 400 — seatsRequested exceeds max allowed (10) or available seats."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Booking - Non-existent User (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ],
+                "type": "text/javascript",
+                "id": "99c929f8-e3a3-4f65-bf51-6f3d7b9127fe"
+              }
+            }
+          ],
+          "id": "7152a8e6-d4e4-477c-80f7-62d454a8be48",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"00000000-0000-0000-0000-000000000000\",\n  \"eventId\": \"{{eventId}}\",\n  \"seatsRequested\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            },
+            "description": "Expect 404 — user does not exist."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Booking - Cancelled Event (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error mentions cancelled', () => {",
+                  "  pm.expect(pm.response.json().error).to.include('cancelled');",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "id": "ab8a3309-13d9-41a4-9820-8e2bbf0b8a27"
+              }
+            }
+          ],
+          "id": "2c7cbf34-415c-4775-beb5-0ef4269128f3",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"eventId\": \"{{eventId2}}\",\n  \"seatsRequested\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            },
+            "description": "Expect 400 — cannot book a cancelled event (Jazz Night)."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Booking - Missing Fields (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript",
+                "id": "5182f64d-f3fa-44f2-ad3e-ec46efe8a40e"
+              }
+            }
+          ],
+          "id": "163be89d-8f10-4870-9e8e-6682a95d737f",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"seatsRequested\": 2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            },
+            "description": "Expect 400 — userId and eventId are required."
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Bookings",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns bookings array', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('bookings');",
+                  "  pm.expect(json.bookings).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "id": "95de13c3-3245-4500-9074-2b99ac418cd1"
+              }
+            }
+          ],
+          "id": "b3dab137-e460-4dad-a238-f84158338516",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            },
+            "description": "Retrieve all bookings across all users and events."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Bookings - Filter by User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('All bookings belong to the user', () => {",
+                  "  const userId = pm.collectionVariables.get('userId');",
+                  "  pm.response.json().bookings.forEach(b => {",
+                  "    pm.expect(b.userId).to.eql(userId);",
+                  "  });",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "id": "61669ca9-1a2e-41c3-ae8e-59e0873757b2"
+              }
+            }
+          ],
+          "id": "9d34a305-3be9-46d8-bef5-021ecf201625",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings?userId={{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}"
+                }
+              ]
+            },
+            "description": "Filter bookings belonging to Alice."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Bookings - Filter by Event",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript",
+                "id": "76b201f8-999f-416b-92ba-de5b2e623875"
+              }
+            }
+          ],
+          "id": "bc57b496-51f8-4f8e-954c-cf60bc57e2a2",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings?eventId={{eventId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ],
+              "query": [
+                {
+                  "key": "eventId",
+                  "value": "{{eventId}}"
+                }
+              ]
+            },
+            "description": "Filter bookings for the Rock Concert."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Bookings - Filter by Status (confirmed)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('All bookings are confirmed', () => {",
+                  "  pm.response.json().bookings.forEach(b => {",
+                  "    pm.expect(b.status).to.eql('confirmed');",
+                  "  });",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "id": "158850fa-770c-40f2-93fc-80af198798bc"
+              }
+            }
+          ],
+          "id": "b5920b2c-852b-408b-973f-41489d4502a6",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings?status=confirmed",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "confirmed"
+                }
+              ]
+            },
+            "description": "Get only confirmed bookings."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Bookings - Combined Filters",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript",
+                "id": "c57a6321-89f6-4f78-9c71-a3d0065c5cf6"
+              }
+            }
+          ],
+          "id": "576e264b-0d2f-4646-bca0-c2e37de10df9",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings?userId={{userId}}&status=confirmed",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}"
+                },
+                {
+                  "key": "status",
+                  "value": "confirmed"
+                }
+              ]
+            },
+            "description": "Combine userId and status filters together."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Booking By ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Booking includes user and event', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('booking');",
+                  "  pm.expect(json).to.have.property('user');",
+                  "  pm.expect(json).to.have.property('event');",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "id": "3ba75d0f-cbc5-4924-9301-035d9a490a00"
+              }
+            }
+          ],
+          "id": "06da50bb-5a76-4ac8-80d4-7304cb2c17e0",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{bookingId}}"
+              ]
+            },
+            "description": "Get a single booking with full user and event details."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Booking By ID - Not Found (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ],
+                "type": "text/javascript",
+                "id": "b2c82846-53ae-451e-8761-2e86fa0b3450"
+              }
+            }
+          ],
+          "id": "f164a1e2-0003-4d7f-b29c-c1197139b653",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/nonexistent-id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "nonexistent-id"
+              ]
+            },
+            "description": "Expect 404 for an unknown booking ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel Booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Booking is cancelled and seats restored', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.booking.status).to.eql('cancelled');",
+                  "  pm.expect(json.eventAvailableSeats).to.be.a('number');",
+                  "  pm.expect(json.message).to.include('cancelled');",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "id": "cf9ab9a0-8590-4483-8dcb-8dc5188e7fcb"
+              }
+            }
+          ],
+          "id": "808c8efa-26be-4195-a982-03ef0caeef00",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{bookingId}}"
+              ]
+            },
+            "description": "Cancel Alice's booking. Seats are restored to the event automatically."
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel Booking - Already Cancelled (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error says already cancelled', () => {",
+                  "  pm.expect(pm.response.json().error).to.include('already cancelled');",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "id": "66ac62a6-bfa0-42ea-a31c-589890dac856"
+              }
+            }
+          ],
+          "id": "dfa9b6be-5cca-48a5-b566-1bbcac49e81d",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{bookingId}}"
+              ]
+            },
+            "description": "Expect 400 — cannot cancel an already cancelled booking."
+          },
+          "response": []
+        }
+      ],
+      "id": "f749c8ff-b007-4502-a7c1-2ce0a0beb8dd"
+    },
+    {
+      "name": "404 Route Not Found",
+      "item": [
+        {
+          "name": "Unknown Route (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Error message present', () => {",
+                  "  pm.expect(pm.response.json()).to.have.property('error');",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "id": "35eed381-fa1b-41d7-860a-8b3d6e0a103c"
+              }
+            }
+          ],
+          "id": "9ae8c348-5f8e-43ce-8d85-54c1ebd19aee",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/unknown-route",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "unknown-route"
+              ]
+            },
+            "description": "Any route that doesn't exist returns 404."
+          },
+          "response": []
+        }
+      ],
+      "id": "1f7e7265-2dce-4404-bd4b-abc71d70c3af"
+    }
+  ],
+  "variable": [
+    {
+      "id": "0ac254cf-44f7-4058-ac70-fe04083585d9",
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "id": "6dbcd616-f56c-4c88-b30c-8be8b4d563d4",
+      "key": "userId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "id": "2be3cc48-f0cc-4688-b60f-722635f44870",
+      "key": "userId2",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "id": "546e1a53-8e70-4da8-85bc-5d5d9565bc4c",
+      "key": "eventId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "id": "659bf8e3-545f-4027-9a46-ea45a9472f93",
+      "key": "eventId2",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "id": "306ca29a-7739-4030-bbb2-87cbc731ad4e",
+      "key": "bookingId",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

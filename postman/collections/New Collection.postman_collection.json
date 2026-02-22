@@ -1,0 +1,33 @@
+{
+  "info": {
+    "_postman_id": "a6064528-9894-4496-b42d-73244976d011",
+    "name": "New Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "New Request",
+      "id": "7ff9eb4b-4314-461a-9d99-027a487fa862",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": ""
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "New Request",
+      "id": "4eec33b1-c1f9-4f16-82ca-74e9d157fe78",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": ""
+        }
+      },
+      "response": []
+    }
+  ]
+}

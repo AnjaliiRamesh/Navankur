@@ -1,0 +1,13 @@
+{
+  "workspace": {
+    "id": "f7f1d761-c763-45a2-837a-322974418a29"
+  },
+  "entities": {
+    "environments": [],
+    "flows": [],
+    "globals": [],
+    "mocks": [],
+    "specs": [],
+    "collections": []
+  }
+}
